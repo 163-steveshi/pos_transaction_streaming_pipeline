@@ -56,8 +56,9 @@ measures:
     expr: SUM(item_quantity) FILTER (WHERE NOT is_return)
   - name: Units Returned
     expr: -SUM(item_quantity) FILTER (WHERE is_return)
-  - name: Avg Basket Value
-    expr: SUM(total_amount) / COUNT(DISTINCT transaction_id)
+  - name: Avg Basket Value (incl. tax)
+    expr: SUM(total_amount) / NULLIF(COUNT(DISTINCT transaction_id), 0)
+    comment: "Average amount the customer paid per order, including tax."
     
   # --- Volume ---
   - name: Orders
@@ -68,6 +69,7 @@ measures:
   # --- Ratios (defined once, correct at any grouping level) ---
   - name: Avg Order Value
     expr: SUM(net_amount) / NULLIF(COUNT(DISTINCT transaction_id), 0)
+    comment: "Average net sales per order, after discounts, excluding tax. Use for 'average order value' or 'AOV'."
   - name: Units per Order
     expr: SUM(item_quantity) / NULLIF(COUNT(DISTINCT transaction_id), 0)
   - name: Avg Selling Price
