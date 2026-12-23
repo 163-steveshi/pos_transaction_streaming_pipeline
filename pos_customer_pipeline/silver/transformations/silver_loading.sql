@@ -1,4 +1,4 @@
-CREATE OR REFRESH STREAMING live TABLE customers_cleaned (
+CREATE OR REFRESH STREAMING TABLE ${silver_schema}.customers_cleaned (
     CONSTRAINT valid_id
         EXPECT (customer_id IS NOT NULL)
         ON VIOLATION FAIL UPDATE,
@@ -45,24 +45,26 @@ SELECT
     zip_code,
     ingestion_time,
     _rescued_data
-FROM STREAM(dbs_external_another.bronze.customers_flagged)
+FROM STREAM(${bronze_schema}.customers_flagged)
 WHERE SIZE(dq_failure_reasons) = 0;
 
-CREATE OR REFRESH STREAMING LIVE TABLE customers_scd1
+CREATE OR REFRESH STREAMING TABLE ${silver_schema}.customers_scd1
 TBLPROPERTIES("quality" = "silver");
 
-APPLY CHANGES INTO live.customers_scd1
-FROM STREAM(silver.customers_cleaned)
+CREATE FLOW customers_scd1_flow AS
+AUTO CDC INTO ${silver_schema}.customers_scd1
+FROM STREAM(${silver_schema}.customers_cleaned)
 KEYS (customer_id)                          
 SEQUENCE BY ingestion_time         
 COLUMNS * EXCEPT (_rescued_data)
 STORED AS SCD TYPE 1;
 
-CREATE OR REFRESH STREAMING LIVE TABLE customers_scd2
+CREATE OR REFRESH STREAMING TABLE ${silver_schema}.customers_scd2
 TBLPROPERTIES("quality" = "silver");
 
-APPLY CHANGES INTO live.customers_scd2
-FROM STREAM(silver.customers_cleaned)
+CREATE FLOW customers_scd2_flow AS
+AUTO CDC INTO ${silver_schema}.customers_scd2
+FROM STREAM(${silver_schema}.customers_cleaned)
 KEYS (customer_id)                          
 SEQUENCE BY ingestion_time         
 COLUMNS * EXCEPT (_rescued_data)

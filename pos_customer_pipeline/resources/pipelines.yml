@@ -2,16 +2,18 @@
 resources:
   pipelines:
 
-    #  Bronze Pipeline
+    # Bronze Pipeline
     pos_customer_bronze_pipeline:
       name: "customer_bronze_${bundle.target}"
       catalog: ${var.target_catalog}
-      target: ${var.target_schema_bronze}
+      schema: ${resources.schemas.bronze.name}
       continuous: false
-      serverless: true 
+      serverless: true
+      configuration:
+        bronze_schema: ${resources.schemas.bronze.name}
       libraries:
+        # Use absolute relative paths including the extension
         - file:
-            #  Use absolute relative paths including the extension
             path: ../bronze/ingestions/ingestion.sql
         - file:
             path: ../bronze/transformations/transformation.sql
@@ -20,10 +22,12 @@ resources:
     pos_customer_silver_pipeline:
       name: "customer_silver_${bundle.target}"
       catalog: ${var.target_catalog}
-      target: ${var.target_schema_silver}
+      schema: ${resources.schemas.silver.name}
       continuous: false
-      serverless: true 
+      serverless: true
+      configuration:
+        bronze_schema: ${resources.schemas.bronze.name}
+        silver_schema: ${resources.schemas.silver.name}
       libraries:
         - file:
-            # Use absolute relative paths including the extension
             path: ../silver/transformations/silver_loading.sql

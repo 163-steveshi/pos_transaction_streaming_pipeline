@@ -37,3 +37,17 @@ targets:
       target_catalog: "dbs_external_another"        # Change this to 'dev_catalog' if using a playground catalog
       target_schema_bronze: "bronze"  # Or 'dev_bronze'
       target_schema_silver: "silver"  # Or 'dev_silver'
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-bbe1e176-55a0.cloud.databricks.com
+
+    variables:
+      target_catalog: "dbs_prod"
+      target_schema_bronze: "bronze"
+      target_schema_silver: "silver"
+    run_as:
+      user_name: ${workspace.current_user.userName}
+    permissions:
+      - user_name: ${workspace.current_user.userName}
+        level: CAN_MANAGE

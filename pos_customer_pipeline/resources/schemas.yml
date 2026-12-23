@@ -1,0 +1,15 @@
+resources:
+  schemas:
+    bronze:
+      catalog_name: ${var.target_catalog}
+      name: ${var.target_schema_bronze}
+      comment: "Raw customer data"
+      lifecycle:
+        prevent_destroy: true
+
+    silver:
+      catalog_name: ${var.target_catalog}
+      name: ${var.target_schema_silver}
+      comment: "Cleaned customer data"
+      lifecycle:
+        prevent_destroy: true

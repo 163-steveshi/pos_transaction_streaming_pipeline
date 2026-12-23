@@ -1,4 +1,4 @@
-CREATE OR REFRESH STREAMING LIVE TABLE customers_flagged
+CREATE OR REFRESH STREAMING TABLE customers_flagged
 COMMENT "Intermediate table: casts + flags validity, nothing is dropped here"
 TBLPROPERTIES ("quality" = "bronze")
 AS
@@ -75,16 +75,16 @@ SELECT
       x -> x IS NOT NULL
     ) AS dq_failure_reasons
 
-FROM STREAM(bronze.raw_customers_sltl);
+FROM STREAM(${bronze_schema}.raw_customers_sltl);
 
 
 
 
 
-CREATE OR REFRESH STREAMING LIVE TABLE customers_dlq
+CREATE OR REFRESH STREAMING TABLE customers_dlq
 COMMENT "Dead-letter table capturing rows that failed data quality checks"
 TBLPROPERTIES("quality" = "quarantine")
 AS
 SELECT *, true as is_corrupted
-FROM STREAM(bronze.customers_flagged)
+FROM STREAM(${bronze_schema}.customers_flagged)
 WHERE SIZE(dq_failure_reasons) > 0;
